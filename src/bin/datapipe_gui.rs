@@ -4,14 +4,9 @@ use datapipe::logger::init_logger;
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
-    // Install ring as rustls crypto provider
-    if rustls::crypto::ring::default_provider()
-        .install_default()
-        .is_err()
-    {
-        eprintln!("Failed to install ring as rustls crypto provider");
-        return ExitCode::FAILURE;
-    }
+    // Install aws-lc-rs as the rustls crypto provider, preferring hybrid
+    // post-quantum key exchange (X25519MLKEM768)
+    datapipe::crypto_provider::install_default_crypto_provider();
 
     // Initialize logger for background pipeline logging
     let _log_handle = match init_logger("/var/tmp", "datapipe-gui", false) {

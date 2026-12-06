@@ -3,6 +3,7 @@
 
 pub mod args;
 pub mod config;
+pub mod crypto_provider;
 pub mod datapipe_types;
 pub mod encryption;
 pub mod engine;

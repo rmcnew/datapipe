@@ -213,6 +213,13 @@ UDP output writes data to a UDP address and port.
 
 
 ## In-Transit Options
+### Post-Quantum TLS Key Exchange
+All TLS-based inputs and outputs (TLS, TLS Listen, HTTPS) use [`rustls`](https://github.com/rustls/rustls) with the [`aws-lc-rs`](https://github.com/aws/aws-lc-rs) cryptography backend, as does Iroh's QUIC transport. TLS 1.3 connections prefer the hybrid post-quantum `X25519MLKEM768` key exchange (with `SECP256R1MLKEM768` as a second hybrid option), which protects captured traffic against future "harvest now, decrypt later" attacks by quantum computers. Peers that don't support ML-KEM fall back automatically to classical `X25519`, `P-256`, or `P-384` key exchange. No configuration is required.
+
+Library users can call `datapipe::crypto_provider::install_default_crypto_provider()` (or build TLS configurations with `datapipe::crypto_provider::post_quantum_crypto_provider()`) to get the same settings. If your application installs its own rustls provider first, `datapipe` uses yours.
+
+Building `aws-lc-rs` compiles the AWS-LC C library, so a C compiler is required (and CMake on some platforms).
+
 ### Encryption
 In-line streaming encryption and decryption can provide additional security.  NOTE: for optimal data security, encrypt your data with another encryption system before using `datapipe`.  Then, use datapipe's stream encryption over TLS to send your data.  This will provide three layers of encryption which should help to deter most attackers.
 

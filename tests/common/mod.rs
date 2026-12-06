@@ -22,7 +22,7 @@ use tokio_rustls::rustls::ServerConfig;
 
 /// Initialize rustls crypto provider globally (safe to call multiple times)
 pub fn init_crypto() {
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    let _ = datapipe::crypto_provider::install_default_crypto_provider();
 }
 
 /// Returns the path to the compiled datapipe binary

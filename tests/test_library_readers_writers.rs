@@ -73,11 +73,9 @@ impl ServerCertVerifier for TestNoCertVerifier {
     }
 
     fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
-        vec![
-            SignatureScheme::RSA_PKCS1_SHA256,
-            SignatureScheme::ECDSA_NISTP256_SHA256,
-            SignatureScheme::ED25519,
-        ]
+        datapipe::crypto_provider::post_quantum_crypto_provider()
+            .signature_verification_algorithms
+            .supported_schemes()
     }
 }
 

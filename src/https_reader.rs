@@ -16,7 +16,7 @@ pub(crate) fn build_https_client(
     allow_invalid_hostnames: bool,
     allow_invalid_certs: bool,
 ) -> Result<reqwest::Client, Error> {
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    let _ = crate::crypto_provider::install_default_crypto_provider();
     let mut client_builder = reqwest::Client::builder().user_agent("datapipe");
     let has_crls = match &maybe_crls {
         Some(crls) if crls.is_empty() => {

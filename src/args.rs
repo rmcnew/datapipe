@@ -2089,14 +2089,14 @@ fn get_tls_private_key(
         }
     }
 
-    let _ = tokio_rustls::rustls::crypto::ring::default_provider().install_default();
+    let _ = crate::crypto_provider::install_default_crypto_provider();
     let der_candidates = [
         PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(bytes.as_slice())),
         PrivateKeyDer::Pkcs1(PrivatePkcs1KeyDer::from(bytes.as_slice())),
         PrivateKeyDer::Sec1(PrivateSec1KeyDer::from(bytes.as_slice())),
     ];
     for candidate in der_candidates {
-        if tokio_rustls::rustls::crypto::ring::sign::any_supported_type(&candidate).is_ok() {
+        if tokio_rustls::rustls::crypto::aws_lc_rs::sign::any_supported_type(&candidate).is_ok() {
             return Ok(candidate.clone_key());
         }
     }
