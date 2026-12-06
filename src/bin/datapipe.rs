@@ -23,14 +23,9 @@ async fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
 
-    // Setup default crypto provider
-    if rustls::crypto::ring::default_provider()
-        .install_default()
-        .is_err()
-    {
-        eprintln!("Failed to install ring as rustls crypto provider");
-        return ExitCode::FAILURE;
-    }
+    // Install aws-lc-rs as the rustls crypto provider, preferring hybrid
+    // post-quantum key exchange (X25519MLKEM768)
+    datapipe::crypto_provider::install_default_crypto_provider();
 
     // If --verify-config is passed, validate the configuration file and exit
     if let Some(ref config_path) = args.verify_config {

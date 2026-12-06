@@ -100,7 +100,7 @@ impl HttpReader {
     pub fn new(http_input_url: &str, update_rate: u64) -> Result<Self, Error> {
         // HTTP client init and configuration
         let url = good_url(http_input_url, "http://")?;
-        let _ = rustls::crypto::ring::default_provider().install_default();
+        let _ = crate::crypto_provider::install_default_crypto_provider();
         let client = reqwest::Client::builder()
             .user_agent("datapipe")
             .build()

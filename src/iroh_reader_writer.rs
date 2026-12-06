@@ -656,7 +656,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_iroh_invalid_empty_alpn() {
-        let _ = rustls::crypto::ring::default_provider().install_default();
+        let _ = crate::crypto_provider::install_default_crypto_provider();
 
         let listen_cfg = IrohListenConfig {
             alpn: Vec::new(),
@@ -674,7 +674,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_iroh_listen_and_writer_loopback() -> Result<(), Error> {
-        let _ = rustls::crypto::ring::default_provider().install_default();
+        let _ = crate::crypto_provider::install_default_crypto_provider();
 
         let listener_key = SecretKey::generate();
         let listener_id = listener_key.public();
@@ -717,7 +717,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_iroh_listen_and_writer_concurrent_multi_chunk() -> Result<(), Error> {
-        let _ = rustls::crypto::ring::default_provider().install_default();
+        let _ = crate::crypto_provider::install_default_crypto_provider();
 
         let listener_key = SecretKey::generate();
         let listener_id = listener_key.public();
@@ -767,7 +767,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_iroh_listen_allowed_peer_filter() -> Result<(), Error> {
-        let _ = rustls::crypto::ring::default_provider().install_default();
+        let _ = crate::crypto_provider::install_default_crypto_provider();
 
         let listener_key = SecretKey::generate();
         let listener_id = listener_key.public();
@@ -812,7 +812,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_iroh_reader_outbound_pull() -> Result<(), Error> {
-        let _ = rustls::crypto::ring::default_provider().install_default();
+        let _ = crate::crypto_provider::install_default_crypto_provider();
 
         let server_key = SecretKey::generate();
         let server_id = server_key.public();

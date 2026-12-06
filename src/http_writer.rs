@@ -206,7 +206,7 @@ impl HttpWriter {
         http_output_rate: Duration,
     ) -> Result<Self, Error> {
         let url = good_url(http_output_url, "http://")?;
-        let _ = rustls::crypto::ring::default_provider().install_default();
+        let _ = crate::crypto_provider::install_default_crypto_provider();
         let client = reqwest::Client::builder()
             .user_agent("datapipe")
             .build()
