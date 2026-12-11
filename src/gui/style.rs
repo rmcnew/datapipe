@@ -357,7 +357,7 @@ pub fn build_m3_style(mode: ThemeMode) -> Style {
     visuals.extreme_bg_color = p.surface_container_lowest;
     visuals.text_edit_bg_color = Some(p.surface_container_lowest);
     visuals.faint_bg_color = p.surface_container_low;
-    visuals.code_bg_color = p.surface_container_high;
+    visuals.code.bg_color = p.surface_container_high;
     visuals.warn_fg_color = p.warning;
     visuals.error_fg_color = p.error;
     visuals.hyperlink_color = p.primary;

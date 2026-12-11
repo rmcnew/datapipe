@@ -1,6 +1,6 @@
 [package]
 name = "datapipe"
-version = "0.5.1"
+version = "0.5.2"
 edition = "2024"
 authors = ["Richard Scott McNew"]
 description = "Stream data from here to there"
@@ -36,8 +36,8 @@ url = { version = "2", features = ["serde"] }
 webpki-roots = "1"
 
 # Optional GUI dependencies
-eframe = { version = "0.37", default-features = false, features = ["clipboard", "default_fonts", "wayland", "x11", "glow"], optional = true }
-egui = { version = "0.37", optional = true }
+eframe = { version = "0.38", default-features = false, features = ["clipboard", "default_fonts", "wayland", "x11", "glow"], optional = true }
+egui = { version = "0.38", optional = true }
 rfd = { version = "0.18", optional = true }
 
 [features]
