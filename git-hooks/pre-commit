@@ -50,7 +50,7 @@ fi
 
 ### Mandatory Rust project checks
 # ensure code passes unit tests and integration tests
-if ! cargo test 
+if ! cargo test --all-features
 then
     echo "Some tests are not passing.  Please fix and run 'cargo test' for more information."
     exit 1
