@@ -1,6 +1,6 @@
 [package]
 name = "datapipe"
-version = "0.5.0"
+version = "0.5.1"
 edition = "2024"
 authors = ["Richard Scott McNew"]
 description = "Stream data from here to there"
