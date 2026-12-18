@@ -178,6 +178,27 @@ pub async fn identical_contents(
     Ok(c1 == c2)
 }
 
+/// Poll `path` until its contents satisfy `predicate` or `timeout` elapses.
+///
+/// Returns the last contents read (empty if the file never appeared). Use this
+/// instead of a fixed sleep when waiting for a long-running child process to
+/// write output, so tests stay reliable on slow or heavily loaded machines.
+pub async fn wait_for_file_contents(
+    path: impl AsRef<Path>,
+    timeout: std::time::Duration,
+    predicate: impl Fn(&[u8]) -> bool,
+) -> Vec<u8> {
+    let path = path.as_ref();
+    let deadline = tokio::time::Instant::now() + timeout;
+    loop {
+        let contents = tokio::fs::read(path).await.unwrap_or_default();
+        if predicate(&contents) || tokio::time::Instant::now() >= deadline {
+            return contents;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
+}
+
 /// Mock HTTP/1.1 Server for testing HttpReader and HttpWriter
 pub struct MockHttpServer {
     pub addr: SocketAddr,
@@ -306,10 +327,14 @@ impl MockHttpsServer {
         let cert_guard = TempFileGuard::with_content("pem", cert_pem.as_bytes());
         let cert_pem_path = cert_guard.path.clone();
 
-        let server_config = ServerConfig::builder()
-            .with_no_client_auth()
-            .with_single_cert(vec![cert_der], key_der)
-            .expect("Failed to build server config");
+        let server_config = ServerConfig::builder_with_provider(
+            datapipe::crypto_provider::default_crypto_provider(),
+        )
+        .with_safe_default_protocol_versions()
+        .expect("Failed to set TLS protocol versions")
+        .with_no_client_auth()
+        .with_single_cert(vec![cert_der], key_der)
+        .expect("Failed to build server config");
 
         let acceptor = TlsAcceptor::from(Arc::new(server_config));
 

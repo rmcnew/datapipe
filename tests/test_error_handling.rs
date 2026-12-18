@@ -105,9 +105,12 @@ async fn test_lib_tls_connection_refused() {
     common::init_crypto();
     let port: u16 = get_unused_port().await.expect("Failed to get port");
     let addr = format!("127.0.0.1:{}", port);
-    let client_config = ClientConfig::builder()
-        .with_root_certificates(tokio_rustls::rustls::RootCertStore::empty())
-        .with_no_client_auth();
+    let client_config =
+        ClientConfig::builder_with_provider(datapipe::crypto_provider::default_crypto_provider())
+            .with_safe_default_protocol_versions()
+            .expect("Failed to set TLS protocol versions")
+            .with_root_certificates(tokio_rustls::rustls::RootCertStore::empty())
+            .with_no_client_auth();
 
     let result = TlsReaderWriter::new(&addr, client_config).await;
     assert!(result.is_err());

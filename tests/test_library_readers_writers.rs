@@ -81,7 +81,9 @@ impl ServerCertVerifier for TestNoCertVerifier {
 
 fn create_test_tls_client_config() -> ClientConfig {
     init_crypto();
-    ClientConfig::builder()
+    ClientConfig::builder_with_provider(datapipe::crypto_provider::default_crypto_provider())
+        .with_safe_default_protocol_versions()
+        .expect("Failed to set TLS protocol versions")
         .dangerous()
         .with_custom_certificate_verifier(Arc::new(TestNoCertVerifier))
         .with_no_client_auth()
@@ -95,7 +97,9 @@ fn create_test_tls_server_config() -> ServerConfig {
     let cert_der = cert_key.cert.der().clone();
     let key_der = PrivateKeyDer::from(cert_key.signing_key);
 
-    ServerConfig::builder()
+    ServerConfig::builder_with_provider(datapipe::crypto_provider::default_crypto_provider())
+        .with_safe_default_protocol_versions()
+        .expect("Failed to set TLS protocol versions")
         .with_no_client_auth()
         .with_single_cert(vec![cert_der], key_der)
         .expect("Failed to create server config")

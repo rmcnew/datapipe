@@ -5,11 +5,14 @@ mod common;
 
 use common::{
     MockHttpServer, MockHttpsServer, TempFileGuard, get_test_document, identical_contents,
-    run_cli_output, run_cli_status, run_cli_with_stdin, spawn_cli_child,
+    run_cli_output, run_cli_status, run_cli_with_stdin, spawn_cli_child, wait_for_file_contents,
 };
 use datapipe::datapipe_types::EncryptionKey;
 use datapipe::utilities::get_unused_port;
 use std::time::Duration;
+
+/// Upper bound for waiting on long-running child processes to write output.
+const OUTPUT_WAIT_TIMEOUT: Duration = Duration::from_secs(15);
 
 #[tokio::test]
 async fn test_cli_file_to_file() {
@@ -158,15 +161,16 @@ async fn test_cli_file_to_udp_to_file() {
     let send_status = sender.await.unwrap();
     assert!(send_status.success());
 
-    // Give time for UDP datagrams to be received and written
-    tokio::time::sleep(Duration::from_millis(300)).await;
+    // Wait for UDP datagrams to be received and written
+    let written = wait_for_file_contents(&output_file.path, OUTPUT_WAIT_TIMEOUT, |contents| {
+        contents == payload
+    })
+    .await;
 
     // Explicitly kill and reap the UDP listener child process
     let _ = listener.kill().await;
     let _ = listener.wait().await;
 
-    assert!(output_file.path.exists());
-    let written = tokio::fs::read(&output_file.path).await.unwrap();
     assert_eq!(written, payload);
 }
 
@@ -237,14 +241,15 @@ async fn test_cli_http_input_to_file() {
         "--no-metrics".to_string(),
     ];
 
-    // Spawn CLI child process and kill after data is retrieved
+    // Spawn CLI child process and kill once data has been retrieved
     let mut child = spawn_cli_child(&args);
-    tokio::time::sleep(Duration::from_millis(500)).await;
+    let written = wait_for_file_contents(&output_file.path, OUTPUT_WAIT_TIMEOUT, |contents| {
+        contents.starts_with(expected)
+    })
+    .await;
     let _ = child.kill().await;
     let _ = child.wait().await;
 
-    assert!(output_file.path.exists());
-    let written = tokio::fs::read(&output_file.path).await.unwrap();
     assert!(written.starts_with(expected));
 }
 
@@ -290,14 +295,15 @@ async fn test_cli_https_input_to_file() {
         "--no-metrics".to_string(),
     ];
 
-    // Spawn CLI child process and kill after data is retrieved
+    // Spawn CLI child process and kill once data has been retrieved
     let mut child = spawn_cli_child(&args);
-    tokio::time::sleep(Duration::from_millis(500)).await;
+    let written = wait_for_file_contents(&output_file.path, OUTPUT_WAIT_TIMEOUT, |contents| {
+        contents.starts_with(expected)
+    })
+    .await;
     let _ = child.kill().await;
     let _ = child.wait().await;
 
-    assert!(output_file.path.exists());
-    let written = tokio::fs::read(&output_file.path).await.unwrap();
     assert!(written.starts_with(expected));
 }
 

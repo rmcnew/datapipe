@@ -1,3 +1,4 @@
+use crate::crypto_provider::default_crypto_provider;
 use crate::datapipe_types::{DatapipeError, EncryptionKey, error_root_cause};
 use crate::encryption::{StreamDecryptor, StreamEncryptor};
 use crate::file_reader::FileReader;
@@ -968,12 +969,19 @@ impl ProgramArgs {
     ) -> Result<ConfigBuilder<ClientConfig, WantsClientCert>, DatapipeError> {
         // check if no verification was requested
         if self.tls_input.tls_input_skip_server_verify {
-            let dangerous_config = ConfigBuilder::dangerous(ClientConfig::builder());
+            let dangerous_config = ConfigBuilder::dangerous(
+                ClientConfig::builder_with_provider(default_crypto_provider())
+                    .with_safe_default_protocol_versions()?,
+            );
             Ok(dangerous_config
                 .with_custom_certificate_verifier(Arc::new(NoCertificateVerification::new())))
         } else {
             let root_cert_store = self.setup_root_cert_store()?;
-            Ok(ClientConfig::builder().with_root_certificates(root_cert_store))
+            Ok(
+                ClientConfig::builder_with_provider(default_crypto_provider())
+                    .with_safe_default_protocol_versions()?
+                    .with_root_certificates(root_cert_store),
+            )
         }
     }
 
@@ -1181,7 +1189,8 @@ impl ProgramArgs {
             }
         };
         let server_config = if self.tls_listen_input.tls_listen_input_skip_client_verify {
-            ServerConfig::builder()
+            ServerConfig::builder_with_provider(default_crypto_provider())
+                .with_safe_default_protocol_versions()?
                 .with_no_client_auth()
                 .with_single_cert(cert_chain, server_key)?
         } else {
@@ -1193,8 +1202,12 @@ impl ProgramArgs {
                 error!("{error_message}");
                 return Err(DatapipeError::ValidationError(error_message));
             }
-            let client_cert_verifier = WebPkiClientVerifier::builder(roots.into()).build()?;
-            ServerConfig::builder()
+            let provider = default_crypto_provider();
+            let client_cert_verifier =
+                WebPkiClientVerifier::builder_with_provider(roots.into(), Arc::clone(&provider))
+                    .build()?;
+            ServerConfig::builder_with_provider(provider)
+                .with_safe_default_protocol_versions()?
                 .with_client_cert_verifier(client_cert_verifier)
                 .with_single_cert(cert_chain, server_key)?
         };
@@ -1611,11 +1624,16 @@ impl ProgramArgs {
         // check if no verification was requested
         let config: ConfigBuilder<ClientConfig, WantsClientCert> =
             if self.tls_output.tls_output_skip_server_verify {
-                let dangerous_config = ConfigBuilder::dangerous(ClientConfig::builder());
+                let dangerous_config = ConfigBuilder::dangerous(
+                    ClientConfig::builder_with_provider(default_crypto_provider())
+                        .with_safe_default_protocol_versions()?,
+                );
                 dangerous_config
                     .with_custom_certificate_verifier(Arc::new(NoCertificateVerification::new()))
             } else {
-                ClientConfig::builder().with_root_certificates(root_cert_store)
+                ClientConfig::builder_with_provider(default_crypto_provider())
+                    .with_safe_default_protocol_versions()?
+                    .with_root_certificates(root_cert_store)
             };
         // see if client auth is needed
         match self.tls_output.tls_output_cert_chain.as_ref() {
