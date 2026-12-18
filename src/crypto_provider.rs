@@ -8,11 +8,13 @@
 //!
 //! Every TLS and HTTPS component in `datapipe` (TLS readers and writers, TLS
 //! listeners, and the HTTPS reader and writer) uses the process-wide default
-//! rustls provider, which [`install_default_crypto_provider`] sets up.
+//! rustls provider, which [`install_default_crypto_provider`] sets up and
+//! [`default_crypto_provider`] returns for explicit-provider config builders.
 
 use log::debug;
 use rustls::crypto::aws_lc_rs::{self, kx_group};
 use rustls::crypto::{CryptoProvider, SupportedKxGroup};
+use std::sync::Arc;
 
 /// Key exchange groups offered by `datapipe`, in order of preference.
 ///
@@ -96,6 +98,42 @@ pub fn install_default_crypto_provider() -> bool {
         debug!("A rustls crypto provider is already installed; keeping it");
         false
     }
+}
+
+/// Returns the process-wide default rustls [`CryptoProvider`], installing
+/// [`post_quantum_crypto_provider`] first if no default exists yet.
+///
+/// Pass the result to `ClientConfig::builder_with_provider`,
+/// `ServerConfig::builder_with_provider`, or
+/// `WebPkiClientVerifier::builder_with_provider` to build TLS configurations
+/// with an explicit provider. This keeps any provider an embedding application
+/// installed, the same way [`install_default_crypto_provider`] does.
+///
+/// # Examples
+///
+/// ```
+/// use datapipe::crypto_provider::default_crypto_provider;
+/// use rustls::ClientConfig;
+///
+/// # fn main() -> Result<(), rustls::Error> {
+/// let config = ClientConfig::builder_with_provider(default_crypto_provider())
+///     .with_safe_default_protocol_versions()?
+///     .with_root_certificates(rustls::RootCertStore::empty())
+///     .with_no_client_auth();
+/// # let _ = config;
+/// # Ok(())
+/// # }
+/// ```
+#[must_use]
+pub fn default_crypto_provider() -> Arc<CryptoProvider> {
+    if let Some(provider) = CryptoProvider::get_default() {
+        return Arc::clone(provider);
+    }
+    let _ = install_default_crypto_provider();
+    // `get_default` only returns `None` here if installation failed and no
+    // other provider was installed concurrently; fall back to a fresh instance.
+    CryptoProvider::get_default()
+        .map_or_else(|| Arc::new(post_quantum_crypto_provider()), Arc::clone)
 }
 
 #[cfg(test)]
