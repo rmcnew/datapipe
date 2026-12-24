@@ -50,7 +50,7 @@ Before implementing features, fixing bugs, or refactoring code, agents must revi
 `datapipe` is an asynchronous data streaming CLI utility, desktop GUI application, and Rust library. It enables streaming raw bytes from an input source to one or more output destinations across multiple network, peer-to-peer, and system protocols, with optional in-line streaming encryption and decryption.
 
 - **Crate Name**: `datapipe`
-- **Version**: `0.5.2`
+- **Version**: `0.5.3`
 - **Rust Edition**: `2024`
 - **Maturity**: Beta
 - **License**: AGPL-3.0-only
